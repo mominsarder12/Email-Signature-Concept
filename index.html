@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>LinkUs — Email Signature Animation Concepts</title>
+<style>
+  :root{
+    --orange:#E8821E;
+    --orange-dark:#C96A0E;
+    --ink:#232323;
+    --grey:#6b6b6b;
+    --line:#e7e2da;
+    --paper:#ffffff;
+    --bg:#f6f4f0;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;
+    color:var(--ink);
+    padding:48px 20px 80px;
+  }
+  .page-head{
+    max-width:960px;
+    margin:0 auto 40px;
+    text-align:center;
+  }
+  .page-head h1{
+    font-size:22px;
+    letter-spacing:0.02em;
+    margin:0 0 6px;
+  }
+  .page-head p{
+    color:var(--grey);
+    font-size:14px;
+    margin:0;
+  }
+  .grid{
+    max-width:960px;
+    margin:0 auto;
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:28px;
+  }
+  @media(max-width:720px){ .grid{grid-template-columns:1fr;} }
+
+  .card{
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:10px;
+    overflow:hidden;
+  }
+  .card-label{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    padding:14px 18px 0;
+  }
+  .card-label .tag{
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:0.08em;
+    color:var(--orange-dark);
+    text-transform:uppercase;
+  }
+  .card-label .name{
+    font-size:13px;
+    font-weight:600;
+  }
+  .card-note{
+    padding:0 18px 14px;
+    font-size:12.5px;
+    color:var(--grey);
+    line-height:1.45;
+  }
+  .stage{
+    background:#fff;
+    padding:28px 24px 32px;
+    border-top:1px solid var(--line);
+    display:flex;
+    justify-content:center;
+  }
+
+  /* ---- shared signature block ---- */
+  .sig{
+    width:280px;
+    font-family:Arial,Helvetica,sans-serif;
+  }
+  .sig .name{
+    font-size:17px;
+    color:#333;
+    margin-bottom:6px;
+  }
+  .sig .row{
+    font-size:14px;
+    color:#333;
+    margin-bottom:3px;
+  }
+  .sig .row .k{
+    color:var(--orange);
+    font-weight:700;
+    margin-right:2px;
+  }
+  .sig .row a{
+    color:#2E6FDB;
+    text-decoration:underline;
+  }
+
+  /* ============ A: logo draw-in + glow sweep ============ */
+  .hex{
+    width:96px;height:96px;margin-top:16px;position:relative;
+  }
+  .hex svg{ width:100%; height:100%; display:block; }
+  .hex-outline{
+    fill:none; stroke:var(--orange); stroke-width:4;
+    stroke-dasharray:420; stroke-dashoffset:420;
+    animation:drawHex 2.2s ease forwards infinite;
+  }
+  @keyframes drawHex{
+    0%{stroke-dashoffset:420;}
+    45%{stroke-dashoffset:0;}
+    80%{stroke-dashoffset:0;}
+    100%{stroke-dashoffset:0;}
+  }
+  .glyph{ opacity:0; animation:fadeGlyph 2.2s ease forwards infinite; }
+  @keyframes fadeGlyph{
+    0%{opacity:0;} 45%{opacity:0;} 60%{opacity:1;} 100%{opacity:1;}
+  }
+  .glow-sweep{
+    position:absolute; top:0; left:-40%; width:40%; height:100%;
+    background:linear-gradient(100deg, transparent, rgba(255,255,255,0.9), transparent);
+    animation:sweep 2.6s ease-in-out infinite;
+    animation-delay:2.4s;
+    mix-blend-mode:screen;
+  }
+  @keyframes sweep{
+    0%{ left:-40%; opacity:0; }
+    10%{ opacity:1; }
+    50%{ left:120%; opacity:0.9; }
+    100%{ left:120%; opacity:0; }
+  }
+
+  /* ============ B: underline draw + pulse dot ============ */
+  .divider-wrap{ margin-top:14px; display:flex; align-items:center; gap:8px; }
+  .divider-line{
+    height:2px; background:var(--orange);
+    width:0;
+    animation:growLine 1.6s ease forwards infinite;
+    animation-duration:3s;
+  }
+  @keyframes growLine{
+    0%{ width:0; }
+    50%{ width:230px; }
+    100%{ width:230px; }
+  }
+  .dot{
+    width:7px;height:7px;border-radius:50%;
+    background:var(--orange);
+    opacity:0;
+    animation:pulseDot 3s ease infinite;
+  }
+  @keyframes pulseDot{
+    0%,45%{opacity:0; transform:scale(0.6);}
+    60%{opacity:1; transform:scale(1.3);}
+    75%{opacity:1; transform:scale(1);}
+    100%{opacity:1; transform:scale(1);}
+  }
+  .tagline{
+    margin-top:10px;font-size:11.5px;letter-spacing:0.12em;
+    color:var(--grey); text-transform:uppercase;
+  }
+
+  /* ============ C: rotating geometric mark (no machinery) ============ */
+  .mark-wrap{ width:80px;height:80px; margin-top:16px; position:relative; }
+  .mark-wrap svg{ width:100%; height:100%; }
+  .mark-outer{
+    transform-origin:50% 50%;
+    animation:rotateSlow 6s linear infinite;
+  }
+  @keyframes rotateSlow{ to{ transform:rotate(360deg);} }
+  .mark-inner rect{
+    animation:blinkSquares 3s ease-in-out infinite;
+  }
+  .mark-inner rect:nth-child(2){ animation-delay:0.4s; }
+  @keyframes blinkSquares{
+    0%,100%{ opacity:1; } 50%{ opacity:0.25; }
+  }
+
+  /* ============ D: typewriter tagline ============ */
+  .type-line{
+    margin-top:14px;
+    font-size:12px;
+    letter-spacing:0.06em;
+    color:var(--orange-dark);
+    font-weight:700;
+    white-space:nowrap;
+    overflow:hidden;
+    border-right:2px solid var(--orange);
+    width:0ch;
+    animation:typing 3.2s steps(28,end) infinite, caretBlink 0.8s step-end infinite;
+  }
+  @keyframes typing{
+    0%{ width:0ch; }
+    55%{ width:27ch; }
+    90%{ width:27ch; }
+    100%{ width:27ch; }
+  }
+  @keyframes caretBlink{
+    50%{ border-color:transparent; }
+  }
+
+  .footer-note{
+    max-width:960px;
+    margin:40px auto 0;
+    text-align:center;
+    font-size:12.5px;
+    color:var(--grey);
+  }
+</style>
+</head>
+<body>
+
+  <div class="page-head">
+    <h1>Email Signature — Animation Concepts</h1>
+    <p>Four directions for Tiawayne R. Anderson · LinkUs General Contracting Services · no equipment imagery</p>
+  </div>
+
+  <div class="grid">
+
+    <!-- A -->
+    <div class="card">
+      <div class="card-label"><span class="tag">Concept A</span><span class="name">Logo Draw‑in + Glow</span></div>
+      <div class="card-note">The hexagon mark draws itself on, the inner glyph fades in, then a soft light sweep passes over once. Quiet, premium, plays once per loop.</div>
+      <div class="stage">
+        <div class="sig">
+          <div class="name">Tiawayne R. Anderson</div>
+          <div class="row"><span class="k">e|</span><a href="#">andy@linkuslimited.com</a></div>
+          <div class="row"><span class="k">c|</span>786 642 3111</div>
+          <div class="hex">
+            <svg viewBox="0 0 100 100">
+              <polygon class="hex-outline" points="50,4 90,27 90,73 50,96 10,73 10,27"/>
+              <g class="glyph">
+                <rect x="30" y="30" width="16" height="16" rx="3" fill="none" stroke="var(--orange)" stroke-width="4"/>
+                <rect x="54" y="30" width="16" height="16" rx="3" fill="none" stroke="#1a1a1a" stroke-width="4"/>
+                <rect x="30" y="54" width="16" height="16" rx="3" fill="none" stroke="#1a1a1a" stroke-width="4"/>
+                <rect x="54" y="54" width="16" height="16" rx="3" fill="none" stroke="var(--orange)" stroke-width="4"/>
+              </g>
+            </svg>
+            <div class="glow-sweep"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- B -->
+    <div class="card">
+      <div class="card-label"><span class="tag">Concept B</span><span class="name">Underline Draw + Pulse</span></div>
+      <div class="card-note">A thin brand-orange rule draws itself under the contact block, then a small dot pulses once, like a signal landing. Subtle enough for daily email.</div>
+      <div class="stage">
+        <div class="sig">
+          <div class="name">Tiawayne R. Anderson</div>
+          <div class="row"><span class="k">e|</span><a href="#">andy@linkuslimited.com</a></div>
+          <div class="row"><span class="k">c|</span>786 642 3111</div>
+          <div class="divider-wrap">
+            <div class="divider-line"></div>
+            <div class="dot"></div>
+          </div>
+          <div class="tagline">General Contracting Services</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- C -->
+    <div class="card">
+      <div class="card-label"><span class="tag">Concept C</span><span class="name">Rotating Geometric Mark</span></div>
+      <div class="card-note">Instead of literal equipment, an abstract hexagon + interlocking squares motif slowly rotates while the inner squares softly blink — reads as "engineering/structure" without showing machinery.</div>
+      <div class="stage">
+        <div class="sig">
+          <div class="name">Tiawayne R. Anderson</div>
+          <div class="row"><span class="k">e|</span><a href="#">andy@linkuslimited.com</a></div>
+          <div class="row"><span class="k">c|</span>786 642 3111</div>
+          <div class="mark-wrap">
+            <svg viewBox="0 0 100 100">
+              <g class="mark-outer">
+                <polygon points="50,4 90,27 90,73 50,96 10,73 10,27" fill="none" stroke="var(--orange)" stroke-width="4"/>
+              </g>
+              <g class="mark-inner">
+                <rect x="32" y="32" width="14" height="14" rx="3" fill="var(--orange)"/>
+                <rect x="54" y="54" width="14" height="14" rx="3" fill="#1a1a1a"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- D -->
+    <div class="card">
+      <div class="card-label"><span class="tag">Concept D</span><span class="name">Typewriter Tagline</span></div>
+      <div class="card-note">Name and contact stay static; only a small tagline types itself out with a blinking cursor. Clean, works in almost any inbox, no logo motion at all.</div>
+      <div class="stage">
+        <div class="sig">
+          <div class="name">Tiawayne R. Anderson</div>
+          <div class="row"><span class="k">e|</span><a href="#">andy@linkuslimited.com</a></div>
+          <div class="row"><span class="k">c|</span>786 642 3111</div>
+          <div class="type-line">Building Trust, Building Right.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <p class="footer-note">Each plays on a loop here for preview — in the final email signature, each animation runs once (or a slow ambient loop) as a lightweight GIF, sized under 1MB for inbox compatibility.</p>
+
+</body>
+</html>
